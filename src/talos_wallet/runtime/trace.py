@@ -6,7 +6,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 __all__ = [
     "AgentRunResult",
+    "RunMetadata",
     "RuntimeConfig",
+    "StepTrace",
     "ToolCallTrace",
 ]
 
@@ -24,6 +26,37 @@ class ToolCallTrace(BaseModel):
     latency_ms: float = Field(ge=0.0)
 
 
+class StepTrace(BaseModel):
+    """Structured record of a single LLM reasoning step and its tool calls."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    step: int = Field(ge=1)
+    llm_latency_ms: float = Field(ge=0.0)
+    prompt_tokens: int | None = Field(default=None, ge=0)
+    completion_tokens: int | None = Field(default=None, ge=0)
+    total_tokens: int | None = Field(default=None, ge=0)
+    finish_reason: str | None = None
+    tool_calls: list[ToolCallTrace] = Field(default_factory=list)
+
+
+class RunMetadata(BaseModel):
+    """Run-level telemetry and provenance metadata for an investigation."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    run_id: str
+    timestamp_utc: str
+    model: str
+    base_url: str
+    system_prompt_sha256: str
+    wallet_fixture: str
+    total_latency_ms: float = Field(ge=0.0)
+    total_prompt_tokens: int = Field(default=0, ge=0)
+    total_completion_tokens: int = Field(default=0, ge=0)
+    total_tokens: int = Field(default=0, ge=0)
+
+
 class AgentRunResult(BaseModel):
     """Terminal result and full tool trace of an investigation run."""
 
@@ -38,6 +71,8 @@ class AgentRunResult(BaseModel):
         "max_consecutive_tool_errors",
     ]
     trace: list[ToolCallTrace] = Field(default_factory=list)
+    steps: list[StepTrace] = Field(default_factory=list)
+    metadata: RunMetadata | None = None
 
 
 class RuntimeConfig(BaseModel):

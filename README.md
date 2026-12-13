@@ -1,11 +1,11 @@
 # talos-wallet
 
-> **🚧 Work in Progress — Milestone 2 Complete**
+> **🚧 Work in Progress — Milestone 2.5 Complete**
 >
-> Deterministic wallet data contracts, fail-fast parser, strict redaction boundary, read-only inspection tools, and a minimal framework-free LLM tool-calling loop with execution tracing are implemented and tested. Advisory/release-note tools, observability, and evaluation benchmarks are next.
+> Deterministic wallet data contracts, fail-fast parser, strict redaction boundary, read-only inspection tools, framework-free LLM tool-calling loop, observability (scrub-on-write trace anonymization, PathForge topology checker, run diffing, redaction auditing), and a mutation-verified test suite are implemented and tested. Advisory/release-note tools and evaluation benchmarks are next.
 
 ![Status: WIP](https://img.shields.io/badge/status-work%20in%20progress-amber)
-![Milestone: 2 Complete](https://img.shields.io/badge/milestone-2%20complete-brightgreen)
+![Milestone: 2.5 Complete](https://img.shields.io/badge/milestone-2.5%20complete-brightgreen)
 ![Python: 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
 ![Mode: Strictly Read-Only](https://img.shields.io/badge/mode-strictly%20read--only-informational)
 
@@ -98,12 +98,14 @@ talos-wallet/
 │   ├── runtime/
 │   │   ├── trace.py                # Execution trace & runtime config contracts
 │   │   ├── registry.py             # Allowlisted tool schemas & split error policy
-│   │   └── loop.py                 # Minimal raw OpenAI-compatible tool-calling loop
+│   │   ├── loop.py                 # Minimal raw OpenAI-compatible tool-calling loop
+│   │   └── observability.py        # Scrub-on-write traces, topology checker, & diffs
 │   └── cli.py                      # Live investigation probe CLI
 └── tests/
     ├── test_models.py              # Contract, bounds, & extra-field rejection tests
     ├── test_wallet_tools.py        # Redaction, progressive query, & fail-fast tests
-    └── test_runtime.py             # Offline loop, self-correction, & trace tests
+    ├── test_runtime.py             # Offline loop, self-correction, & trace tests
+    └── test_observability.py       # Anonymization, topology, diff, & redaction tests
 ```
 
 ---
@@ -149,6 +151,8 @@ print(dust_with_extra.model_dump_json(indent=2))
   Strict Pydantic v2 contracts (`extra="forbid"`), `WalletParser` port, fail-fast `StdlibJsonWalletParser`, redaction-enforced `inspect_wallet_summary` & `query_account_operations` tools, synthetic fixture, and unit test suite.
 - [x] **Milestone 2 — Raw LLM Tool-Calling Loop**
   Minimal, framework-free investigation runtime (`src/talos_wallet/runtime/`) wiring allowlisted tool schemas to an OpenAI-compatible LLM (tested live on Hugging Face Inference Providers) with step budgets, split error policy, execution tracing, and offline tests.
+- [x] **Milestone 2.5 — Observability, Trace Anonymization & Mutation-Verified Tests**
+  Structured per-step telemetry (`RunMetadata`, `StepTrace`), scrub-on-write JSON trace persistence & anonymization, PathForge-style behavioral topology checker (`evaluate_topology`), semantic run diffing (`diff_runs`), redaction leak auditing (`audit_redaction`), and a trimmed, mutation-verified test suite.
 - [ ] **Milestone 3 — Advisory & Release-Note Tools**
   Read-only ingestion and matching tools for unstructured firmware/app changelogs and synthetic threat-intelligence advisories.
 - [ ] **Milestone 4 — Stateful Multi-Step Investigation**

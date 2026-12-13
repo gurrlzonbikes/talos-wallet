@@ -9,6 +9,7 @@ from talos_wallet.runtime import (
     RuntimeConfig,
     create_hf_client,
     run_investigation,
+    save_run_trace,
 )
 
 __all__ = [
@@ -50,6 +51,11 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         default=defaults.max_steps,
         help=f"Maximum LLM reasoning steps (default: {defaults.max_steps}).",
+    )
+    parser.add_argument(
+        "--save-trace-dir",
+        default=None,
+        help="Optional directory to save the AgentRunResult JSON trace artifact.",
     )
     return parser
 
@@ -130,6 +136,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         config=config,
     )
     print(format_run_result(result))
+    if args.save_trace_dir:
+        saved_path = save_run_trace(result, args.save_trace_dir)
+        meta = result.metadata
+        if meta is not None:
+            print(
+                f"\nTrace saved to: {saved_path} | "
+                f"tokens: {meta.total_tokens} "
+                f"(prompt={meta.total_prompt_tokens}, "
+                f"completion={meta.total_completion_tokens}) | "
+                f"total_latency_ms: {meta.total_latency_ms:.2f}"
+            )
+        else:
+            print(f"\nTrace saved to: {saved_path}")
     return 0
 
 
