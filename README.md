@@ -1,11 +1,11 @@
 # talos-wallet
 
-> **🚧 Work in Progress — Milestone 1 Complete**
+> **🚧 Work in Progress — Milestone 2 Complete**
 >
-> Deterministic wallet data contracts, fail-fast parser, strict redaction boundary, and read-only inspection tools are implemented and tested. Agent runtime, advisory tooling, and evaluation benchmarks are in active development.
+> Deterministic wallet data contracts, fail-fast parser, strict redaction boundary, read-only inspection tools, and a minimal framework-free LLM tool-calling loop with execution tracing are implemented and tested. Advisory/release-note tools, observability, and evaluation benchmarks are next.
 
 ![Status: WIP](https://img.shields.io/badge/status-work%20in%20progress-amber)
-![Milestone: 1 Complete](https://img.shields.io/badge/milestone-1%20complete-brightgreen)
+![Milestone: 2 Complete](https://img.shields.io/badge/milestone-2%20complete-brightgreen)
 ![Python: 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
 ![Mode: Strictly Read-Only](https://img.shields.io/badge/mode-strictly%20read--only-informational)
 
@@ -93,11 +93,17 @@ talos-wallet/
 │   ├── parsers/
 │   │   ├── base.py                 # WalletParser protocol & WalletParseError
 │   │   └── json_parser.py          # Fail-fast stdlib JSON parser & redactor
-│   └── tools/
-│       └── wallet.py               # Framework-free inspection & query tools
+│   ├── tools/
+│   │   └── wallet.py               # Framework-free inspection & query tools
+│   ├── runtime/
+│   │   ├── trace.py                # Execution trace & runtime config contracts
+│   │   ├── registry.py             # Allowlisted tool schemas & split error policy
+│   │   └── loop.py                 # Minimal raw OpenAI-compatible tool-calling loop
+│   └── cli.py                      # Live investigation probe CLI
 └── tests/
     ├── test_models.py              # Contract, bounds, & extra-field rejection tests
-    └── test_wallet_tools.py        # Redaction, progressive query, & fail-fast tests
+    ├── test_wallet_tools.py        # Redaction, progressive query, & fail-fast tests
+    └── test_runtime.py             # Offline loop, self-correction, & trace tests
 ```
 
 ---
@@ -141,8 +147,8 @@ print(dust_with_extra.model_dump_json(indent=2))
 
 - [x] **Milestone 1 — Deterministic Security Core**
   Strict Pydantic v2 contracts (`extra="forbid"`), `WalletParser` port, fail-fast `StdlibJsonWalletParser`, redaction-enforced `inspect_wallet_summary` & `query_account_operations` tools, synthetic fixture, and unit test suite.
-- [ ] **Milestone 2 — Raw LLM Tool-Calling Loop**
-  Minimal, framework-free investigation runtime wiring structured tool schemas to an LLM with explicit step budgets, tracing, and structured findings output.
+- [x] **Milestone 2 — Raw LLM Tool-Calling Loop**
+  Minimal, framework-free investigation runtime (`src/talos_wallet/runtime/`) wiring allowlisted tool schemas to an OpenAI-compatible LLM (tested live on Hugging Face Inference Providers) with step budgets, split error policy, execution tracing, and offline tests.
 - [ ] **Milestone 3 — Advisory & Release-Note Tools**
   Read-only ingestion and matching tools for unstructured firmware/app changelogs and synthetic threat-intelligence advisories.
 - [ ] **Milestone 4 — Stateful Multi-Step Investigation**
