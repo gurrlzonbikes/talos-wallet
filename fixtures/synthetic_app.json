@@ -1,0 +1,194 @@
+{
+  "data": {
+    "settings": {
+      "lastUsedVersion": "2.89.0",
+      "allowDebugApps": false,
+      "allowExperimentalApps": true,
+      "developerMode": false,
+      "lastSeenDevice": {
+        "modelId": "nanoX",
+        "deviceInfo": {
+          "seVersion": "2.8.0",
+          "mcuVersion": "2.40.3",
+          "bootloaderVersion": "1.26.3",
+          "isDevFirmware": false
+        },
+        "apps": [
+          {
+            "name": "Bitcoin",
+            "version": "2.2.1"
+          },
+          {
+            "name": "Ethereum",
+            "version": "1.10.4"
+          }
+        ]
+      }
+    },
+    "accounts": [
+      {
+        "data": {
+          "id": "js:2:bitcoin:xpub6SyntheticLegacyMock000000000000000000000000000001:",
+          "seedIdentifier": "synthetic-seed-id-001",
+          "name": "Legacy Vault (Synthetic)",
+          "currencyId": "bitcoin",
+          "derivationMode": "",
+          "freshAddress": "1SyntheticLegacyAddr000000000000001",
+          "freshAddressPath": "44'/0'/0'/0/0",
+          "xpub": "xpub6SyntheticLegacyMock000000000000000000000000000001",
+          "balance": "100000",
+          "operations": [
+            {
+              "id": "synthetic-op-legacy-001",
+              "hash": "0000syntheticlegacytxhash0000000000000000000000000000000000000001",
+              "type": "IN",
+              "value": "50000",
+              "fee": "1200",
+              "blockHeight": 810000,
+              "date": "2024-01-10T10:00:00.000Z",
+              "senders": [
+                "1SyntheticExternalSender00000000001"
+              ],
+              "recipients": [
+                "1SyntheticLegacyAddr000000000000001"
+              ],
+              "extra": {}
+            },
+            {
+              "id": "synthetic-op-legacy-002",
+              "hash": "0000syntheticlegacytxhash0000000000000000000000000000000000000002",
+              "type": "IN",
+              "value": "75000",
+              "fee": "1500",
+              "blockHeight": 815000,
+              "date": "2024-02-14T14:30:00.000Z",
+              "senders": [
+                "1SyntheticExternalSender00000000002"
+              ],
+              "recipients": [
+                "1SyntheticLegacyAddr000000000000001"
+              ],
+              "extra": {}
+            },
+            {
+              "id": "synthetic-op-legacy-003",
+              "hash": "0000syntheticlegacytxhash0000000000000000000000000000000000000003",
+              "type": "OUT",
+              "value": "25000",
+              "fee": "1800",
+              "blockHeight": 820000,
+              "date": "2024-03-01T08:15:00.000Z",
+              "senders": [
+                "1SyntheticLegacyAddr000000000000001"
+              ],
+              "recipients": [
+                "1SyntheticExternalRecipient00000001"
+              ],
+              "extra": {}
+            }
+          ]
+        },
+        "version": 1
+      },
+      {
+        "data": {
+          "id": "js:2:bitcoin:xpub6SyntheticSegwitMock000000000000000000000000000002:native_segwit",
+          "seedIdentifier": "synthetic-seed-id-001",
+          "name": "Native SegWit Main (Synthetic)",
+          "currencyId": "bitcoin",
+          "derivationMode": "native_segwit",
+          "freshAddress": "bc1qsyntheticsegwitaddr000000000000000002",
+          "freshAddressPath": "84'/0'/0'/0/0",
+          "xpub": "xpub6SyntheticSegwitMock000000000000000000000000000002",
+          "balance": "15500000",
+          "operations": [
+            {
+              "id": "synthetic-op-segwit-001",
+              "hash": "0000syntheticsegwittxhash0000000000000000000000000000000000000001",
+              "type": "IN",
+              "value": "500000",
+              "fee": "900",
+              "blockHeight": 825000,
+              "date": "2024-03-15T12:00:00.000Z",
+              "senders": [
+                "bc1qsyntheticexternalsender00000000000001"
+              ],
+              "recipients": [
+                "bc1qsyntheticsegwitrecv000000000000000001"
+              ],
+              "extra": {}
+            },
+            {
+              "id": "synthetic-op-segwit-002",
+              "hash": "0000syntheticsegwittxhash0000000000000000000000000000000000000002",
+              "type": "IN",
+              "value": "15000000",
+              "fee": "1100",
+              "blockHeight": 830000,
+              "date": "2024-04-01T16:45:00.000Z",
+              "senders": [
+                "bc1qsyntheticexternalsender00000000000002"
+              ],
+              "recipients": [
+                "bc1qsyntheticsegwitrecv000000000000000002"
+              ],
+              "extra": {}
+            }
+          ]
+        },
+        "version": 1
+      },
+      {
+        "data": {
+          "id": "js:2:bitcoin:xpub6SyntheticTaprootMock00000000000000000000000000003:taproot",
+          "seedIdentifier": "synthetic-seed-id-001",
+          "name": "Taproot Savings (Synthetic)",
+          "currencyId": "bitcoin",
+          "derivationMode": "taproot",
+          "freshAddress": "bc1psynthetictaprootaddr00000000000000003",
+          "freshAddressPath": "86'/0'/0'/0/0",
+          "xpub": "xpub6SyntheticTaprootMock00000000000000000000000000003",
+          "balance": "546",
+          "operations": [
+            {
+              "id": "synthetic-op-taproot-001",
+              "hash": "0000synthetictaproottxhash000000000000000000000000000000000000001",
+              "type": "IN",
+              "value": "546",
+              "fee": "750",
+              "blockHeight": 840000,
+              "date": "2024-04-20T00:09:27.000Z",
+              "senders": [
+                "bc1psyntheticexternalsender00000000000001"
+              ],
+              "recipients": [
+                "bc1psynthetictaprootaddr00000000000000003"
+              ],
+              "extra": {
+                "inscriptionId": "synthetic-ord-001",
+                "note": "test"
+              }
+            },
+            {
+              "id": "synthetic-op-taproot-002",
+              "hash": "0000synthetictaproottxhash000000000000000000000000000000000000002",
+              "type": "OUT",
+              "value": "2500000",
+              "fee": "1400",
+              "blockHeight": 841000,
+              "date": "2024-04-22T09:30:00.000Z",
+              "senders": [
+                "bc1psynthetictaprootaddr00000000000000003"
+              ],
+              "recipients": [
+                "bc1psyntheticexternalrecip000000000000001"
+              ],
+              "extra": {}
+            }
+          ]
+        },
+        "version": 1
+      }
+    ]
+  }
+}
