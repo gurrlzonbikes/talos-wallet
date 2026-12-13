@@ -421,6 +421,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "openai" },
+    { name = "packaging" },
     { name = "pydantic" },
 ]
 
@@ -433,6 +434,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "openai", specifier = ">=3.68.0" },
+    { name = "packaging", specifier = ">=26.4" },
     { name = "pydantic", specifier = ">=2.14.4" },
 ]
 

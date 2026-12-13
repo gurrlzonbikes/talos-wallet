@@ -13,7 +13,11 @@ from talos_wallet.models import (
     ValueBucket,
 )
 from talos_wallet.parsers import WalletParseError
-from talos_wallet.tools import inspect_wallet_summary, query_account_operations
+from talos_wallet.tools import (
+    inspect_token_approvals,
+    inspect_wallet_summary,
+    query_account_operations,
+)
 
 FIXTURE_PATH = (
     Path(__file__).resolve().parent.parent / "fixtures" / "synthetic_app.json"
@@ -57,19 +61,67 @@ def test_inspect_wallet_summary_multi_account_and_nested_segwit(
     summary_rows = [
         (
             a.account_ref,
+            a.currency_id,
             a.script_type,
             a.derivation_path_prefix,
             a.has_nonzero_balance,
             a.operations_count,
+            a.out_operations_count,
+            a.creation_date,
             a.address_reuse_count,
             a.has_extra_metadata,
         )
         for a in posture.accounts
     ]
     assert summary_rows == [
-        ("acct_001", ScriptType.LEGACY, "44'/0'/0'", True, 3, 1, False),
-        ("acct_002", ScriptType.NATIVE_SEGWIT, "84'/0'/0'", True, 2, 0, False),
-        ("acct_003", ScriptType.TAPROOT, "86'/0'/0'", True, 2, 0, True),
+        (
+            "acct_001",
+            "bitcoin",
+            ScriptType.LEGACY,
+            "44'/0'/0'",
+            True,
+            3,
+            1,
+            None,
+            1,
+            False,
+        ),
+        (
+            "acct_002",
+            "bitcoin",
+            ScriptType.NATIVE_SEGWIT,
+            "84'/0'/0'",
+            True,
+            2,
+            0,
+            None,
+            0,
+            False,
+        ),
+        (
+            "acct_003",
+            "bitcoin",
+            ScriptType.TAPROOT,
+            "86'/0'/0'",
+            True,
+            3,
+            2,
+            None,
+            0,
+            True,
+        ),
+        (
+            "acct_004",
+            "ethereum",
+            ScriptType.UNKNOWN,
+            "44'/60'/0'",
+            True,
+            0,
+            0,
+            "2023-08-01T00:00:00Z",
+            0,
+            False,
+        ),
     ]
 
     nested_path = _write_json(
@@ -111,8 +163,13 @@ def test_zero_sensitive_strings_leak_across_tools() -> None:
         for op in acct["operations"]:
             sensitive.update({op["id"], op["hash"], *op["senders"], *op["recipients"]})
             sensitive.update(str(v) for v in op["extra"].values())
+        for approval in acct.get("approvals", []):
+            for addr_key in ("token_address", "spender_address"):
+                if addr_key in approval:
+                    sensitive.add(approval[addr_key])
 
     assert "synthetic-ord-001" in sensitive
+    assert "0xSyntheticAccount000000000000000000000004" in sensitive
 
     posture = inspect_wallet_summary(str(FIXTURE_PATH))
     outputs = [
@@ -121,6 +178,10 @@ def test_zero_sensitive_strings_leak_across_tools() -> None:
             query_account_operations(
                 FIXTURE_PATH, OperationFilter(account_ref=acct.account_ref)
             ).model_dump_json()
+            for acct in posture.accounts
+        ),
+        *(
+            inspect_token_approvals(FIXTURE_PATH, acct.account_ref).model_dump_json()
             for acct in posture.accounts
         ),
     ]
@@ -163,9 +224,12 @@ def test_query_account_operations_filters_and_buckets() -> None:
     non_extra = query_account_operations(
         FIXTURE_PATH, OperationFilter(account_ref="acct_003", has_extra=False)
     )
-    assert non_extra.total_matched == 1
-    assert non_extra.operations[0].op_type == "OUT"
-    assert non_extra.operations[0].value_bucket is ValueBucket.MEDIUM
+    assert non_extra.total_matched == 2
+    assert [op.op_type for op in non_extra.operations] == ["OUT", "OUT"]
+    assert [op.value_bucket for op in non_extra.operations] == [
+        ValueBucket.MEDIUM,
+        ValueBucket.MEDIUM,
+    ]
 
     segwit_ops = query_account_operations(
         FIXTURE_PATH, OperationFilter(account_ref="acct_002")

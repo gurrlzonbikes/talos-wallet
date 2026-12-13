@@ -6,6 +6,7 @@ from typing import Protocol
 from talos_wallet.models import (
     OperationFilter,
     OperationQueryResult,
+    TokenApprovalQueryResult,
     WalletPosture,
 )
 
@@ -47,4 +48,8 @@ class WalletParser(Protocol):
         self, path: Path, query: OperationFilter
     ) -> OperationQueryResult:
         """Query redacted operations for a single account."""
+        ...
+
+    def parse_approvals(self, path: Path, account_ref: str) -> TokenApprovalQueryResult:
+        """Parse redacted token approvals for a single account."""
         ...

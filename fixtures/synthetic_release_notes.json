@@ -1,0 +1,28 @@
+{
+  "release_notes": [
+    {
+      "component": "Bitcoin",
+      "version": "2.2.1",
+      "release_date": "2024-01-15",
+      "notes": "Minor PSBT serialization cleanup and routine UI label adjustments for multisig descriptors."
+    },
+    {
+      "component": "Bitcoin",
+      "version": "2.6.0",
+      "release_date": "2025-03-10",
+      "notes": "Hardened Schnorr signature generation to align with BIP-340 deterministic nonce derivation and improved edge-case entropy handling. General Taproot descriptor performance improvements."
+    },
+    {
+      "component": "nanoX-SE",
+      "version": "2.9.0",
+      "release_date": "2025-06-20",
+      "notes": "Improved clear-signing transaction field parser and hardened display buffer boundary checks across multi-output and EVM calldata confirmation screens."
+    },
+    {
+      "component": "DesktopApp",
+      "version": "2.89.0",
+      "release_date": "2026-02-05",
+      "notes": "Updated companion transport dependencies, refined account synchronization reliability, and refreshed portfolio overview layout."
+    }
+  ]
+}

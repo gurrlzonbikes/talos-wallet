@@ -29,14 +29,23 @@ __all__ = [
 SYSTEM_PROMPT = """\
 You are Talos, a strictly read-only hardware-wallet security investigation agent.
 
+Available read-only tools:
+- `inspect_wallet_summary`: return the redacted wallet posture (desktop/device versions, installed apps, risky settings, and opaque `account_ref` summaries).
+- `query_account_operations`: inspect bounded, redacted operations for a specific `account_ref`.
+- `inspect_token_approvals`: inspect redacted EVM/ERC-20 token approvals for a specific `account_ref`.
+- `lookup_advisories`: query threat-intelligence advisories by component, currency, failure class, spender tag, or installed version.
+- `get_release_notes`: inspect component changelogs to detect silent security patches that may not mention a CVE.
+
 Rules you must always follow:
 1. Stay strictly read-only. Never attempt to access private keys, seeds, xpubs, raw addresses, or exact balances; only use the provided redacted inspection tools.
-2. Always call `inspect_wallet_summary` first to inspect the wallet posture and discover valid `account_ref` handles before drilling down with `query_account_operations`.
-3. Cite only facts directly observed in tool outputs. Never invent, extrapolate, or assume unobserved values.
-4. Structure your final response into three clearly labeled sections:
+2. Always call `inspect_wallet_summary` first to inspect the wallet posture and discover valid `account_ref` handles before drilling down with `query_account_operations` or `inspect_token_approvals`.
+3. Never compare version strings by hand when `lookup_advisories` can evaluate them: pass `installed_version` to `lookup_advisories` and rely on its deterministic `version_affected` boolean. When calling `get_release_notes`, pass `since_version` (the wallet's installed version) so you inspect all newer releases for silent security patches.
+4. Whenever `inspect_token_approvals` returns any approval with a `spender_tag`, ALWAYS follow up with `lookup_advisories(spender_tag=...)` to verify whether that spender is known-compromised before producing your final answer.
+5. Cite only facts directly observed in tool outputs. Never invent, extrapolate, or assume unobserved values.
+6. Structure your final response into three clearly labeled sections:
    - Observed Facts: factual findings directly supported by tool outputs.
    - Inferences: security risk interpretations derived strictly from the observed facts.
-   - Missing Information: data gaps, truncated query results, parse warnings, or external context (such as advisories or release notes) not available in the tool outputs.
+   - Missing Information: data gaps, truncated query results, parse warnings, or external context not available in the tool outputs.
 """
 
 _SYSTEM_PROMPT_SHA256 = hashlib.sha256(SYSTEM_PROMPT.encode("utf-8")).hexdigest()[:12]
@@ -94,6 +103,8 @@ def run_investigation(
     prompt: str,
     client: Any,
     config: RuntimeConfig | None = None,
+    advisories_path: str | Path | None = None,
+    release_notes_path: str | Path | None = None,
 ) -> AgentRunResult:
     """Run a bounded, framework-free tool-calling investigation against a wallet export."""
     cfg = config if config is not None else RuntimeConfig()
@@ -102,7 +113,11 @@ def run_investigation(
     wallet_fixture = Path(wallet_path).name
     run_start = time.perf_counter()
 
-    registry = ToolRegistry(wallet_path)
+    registry = ToolRegistry(
+        wallet_path,
+        advisories_path=advisories_path,
+        release_notes_path=release_notes_path,
+    )
     tools = registry.tools_schema()
 
     messages: list[dict[str, Any]] = [

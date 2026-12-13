@@ -1,11 +1,11 @@
 # talos-wallet
 
-> **🚧 Work in Progress — Milestone 2.5 Complete**
+> **🚧 Work in Progress — Milestone 3 Complete**
 >
-> Deterministic wallet data contracts, fail-fast parser, strict redaction boundary, read-only inspection tools, framework-free LLM tool-calling loop, observability (scrub-on-write trace anonymization, PathForge topology checker, run diffing, redaction auditing), and a mutation-verified test suite are implemented and tested. Advisory/release-note tools and evaluation benchmarks are next.
+> Deterministic wallet data contracts, fail-fast parser, strict redaction boundary, read-only inspection & EVM token-approval tools, synthetic multi-class threat advisories & release-note silent-patch lookup, framework-free LLM tool-calling loop, observability (scrub-on-write trace anonymization, PathForge topology checker, run diffing, redaction auditing), and a mutation-verified test suite are implemented and tested. Stateful multi-step investigation and evaluation benchmarks are next.
 
 ![Status: WIP](https://img.shields.io/badge/status-work%20in%20progress-amber)
-![Milestone: 2.5 Complete](https://img.shields.io/badge/milestone-2.5%20complete-brightgreen)
+![Milestone: 3 Complete](https://img.shields.io/badge/milestone-3%20complete-brightgreen)
 ![Python: 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
 ![Mode: Strictly Read-Only](https://img.shields.io/badge/mode-strictly%20read--only-informational)
 
@@ -87,25 +87,29 @@ This repository is an **AI engineering and security-architecture showcase**, not
 ```text
 talos-wallet/
 ├── fixtures/
-│   └── synthetic_app.json          # 100% synthetic Ledger-Live-shaped fixture
+│   ├── synthetic_app.json            # 100% synthetic Ledger-Live-shaped fixture
+│   ├── synthetic_advisories.json     # Synthetic multi-class threat advisories
+│   └── synthetic_release_notes.json  # Synthetic component changelogs (silent patches)
 ├── src/talos_wallet/
-│   ├── models.py                   # Strict Pydantic v2 contracts (extra="forbid")
+│   ├── models.py                     # Strict Pydantic v2 contracts (extra="forbid")
 │   ├── parsers/
-│   │   ├── base.py                 # WalletParser protocol & WalletParseError
-│   │   └── json_parser.py          # Fail-fast stdlib JSON parser & redactor
+│   │   ├── base.py                   # WalletParser protocol & WalletParseError
+│   │   └── json_parser.py            # Fail-fast stdlib JSON parser & redactor
 │   ├── tools/
-│   │   └── wallet.py               # Framework-free inspection & query tools
+│   │   ├── wallet.py                 # Framework-free inspection, ops, & approval tools
+│   │   └── advisories.py             # Advisory semver matching & release-note lookup
 │   ├── runtime/
-│   │   ├── trace.py                # Execution trace & runtime config contracts
-│   │   ├── registry.py             # Allowlisted tool schemas & split error policy
-│   │   ├── loop.py                 # Minimal raw OpenAI-compatible tool-calling loop
-│   │   └── observability.py        # Scrub-on-write traces, topology checker, & diffs
-│   └── cli.py                      # Live investigation probe CLI
+│   │   ├── trace.py                  # Execution trace & runtime config contracts
+│   │   ├── registry.py               # Allowlisted tool schemas & split error policy
+│   │   ├── loop.py                   # Minimal raw OpenAI-compatible tool-calling loop
+│   │   └── observability.py          # Scrub-on-write traces, topology checker, & diffs
+│   └── cli.py                        # Live investigation probe CLI
 └── tests/
-    ├── test_models.py              # Contract, bounds, & extra-field rejection tests
-    ├── test_wallet_tools.py        # Redaction, progressive query, & fail-fast tests
-    ├── test_runtime.py             # Offline loop, self-correction, & trace tests
-    └── test_observability.py       # Anonymization, topology, diff, & redaction tests
+    ├── test_models.py                # Contract, bounds, & extra-field rejection tests
+    ├── test_wallet_tools.py          # Redaction, progressive query, & fail-fast tests
+    ├── test_advisories.py            # Semver advisory, alias, release-note, & approval tests
+    ├── test_runtime.py               # Offline loop, self-correction, & trace tests
+    └── test_observability.py         # Anonymization, topology, diff, & redaction tests
 ```
 
 ---
@@ -153,8 +157,8 @@ print(dust_with_extra.model_dump_json(indent=2))
   Minimal, framework-free investigation runtime (`src/talos_wallet/runtime/`) wiring allowlisted tool schemas to an OpenAI-compatible LLM (tested live on Hugging Face Inference Providers) with step budgets, split error policy, execution tracing, and offline tests.
 - [x] **Milestone 2.5 — Observability, Trace Anonymization & Mutation-Verified Tests**
   Structured per-step telemetry (`RunMetadata`, `StepTrace`), scrub-on-write JSON trace persistence & anonymization, PathForge-style behavioral topology checker (`evaluate_topology`), semantic run diffing (`diff_runs`), redaction leak auditing (`audit_redaction`), and a trimmed, mutation-verified test suite.
-- [ ] **Milestone 3 — Advisory & Release-Note Tools**
-  Read-only ingestion and matching tools for unstructured firmware/app changelogs and synthetic threat-intelligence advisories.
+- [x] **Milestone 3 — Advisory & Release-Note Tools**
+  Read-only ingestion and deterministic semver matching for synthetic multi-class threat-intelligence advisories (`lookup_advisories`), component alias normalization, `since_version` silent-patch changelog inspection (`get_release_notes`), and redacted EVM/ERC-20 token approval inspection (`inspect_token_approvals`).
 - [ ] **Milestone 4 — Stateful Multi-Step Investigation**
   Persistent investigation state, hypothesis tracking, evidence citation, and deterministic cross-checks across multiple triggers.
 - [ ] **Milestone 5 — Deterministic vs. Agentic Evaluation Suite**

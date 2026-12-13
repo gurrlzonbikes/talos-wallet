@@ -14,6 +14,8 @@ from talos_wallet.models import (
     RedactedOperation,
     RiskySettings,
     ScriptType,
+    TokenApproval,
+    TokenApprovalQueryResult,
     ValueBucket,
     WalletPosture,
 )
@@ -149,18 +151,7 @@ class StdlibJsonWalletParser:
         self, path: Path, query: OperationFilter
     ) -> OperationQueryResult:
         _data, raw_accounts = self._load_wallet_data(path)
-
-        target_index: int | None = None
-        for idx in range(len(raw_accounts)):
-            if _format_account_ref(idx + 1) == query.account_ref:
-                target_index = idx
-                break
-
-        if target_index is None:
-            raise WalletParseError(
-                f"Unknown account_ref: {query.account_ref}",
-                field="account_ref",
-            )
+        target_index = self._find_account_index(raw_accounts, query.account_ref)
 
         account_data = self._extract_account_data(
             raw_accounts[target_index], account_index=target_index
@@ -255,6 +246,128 @@ class StdlibJsonWalletParser:
             total_matched=total_matched,
             truncated=truncated,
             operations=matched[: query.limit],
+        )
+
+    def parse_approvals(self, path: Path, account_ref: str) -> TokenApprovalQueryResult:
+        _data, raw_accounts = self._load_wallet_data(path)
+        target_index = self._find_account_index(raw_accounts, account_ref)
+
+        account_data = self._extract_account_data(
+            raw_accounts[target_index], account_index=target_index
+        )
+        self._resolve_script_type_and_path(account_data, account_index=target_index)
+
+        currency_id: str = account_data["currencyId"]
+        raw_approvals = account_data.get("approvals")
+        if raw_approvals is None:
+            return TokenApprovalQueryResult(
+                account_ref=account_ref,
+                currency_id=currency_id,
+                approvals=[],
+            )
+        if not isinstance(raw_approvals, list):
+            raise WalletParseError(
+                "Account 'approvals' must be a list",
+                account_index=target_index,
+                field="approvals",
+            )
+
+        approvals: list[TokenApproval] = []
+        for raw_approval in raw_approvals:
+            if not isinstance(raw_approval, dict):
+                raise WalletParseError(
+                    "Approval entry must be a JSON object",
+                    account_index=target_index,
+                    field="approvals",
+                )
+
+            token_symbol = raw_approval.get("token_symbol")
+            if not isinstance(token_symbol, str) or not token_symbol:
+                raise WalletParseError(
+                    "Approval missing non-empty string 'token_symbol'",
+                    account_index=target_index,
+                    field="approvals.token_symbol",
+                )
+
+            spender_label = raw_approval.get("spender_label")
+            if not isinstance(spender_label, str) or not spender_label:
+                raise WalletParseError(
+                    "Approval missing non-empty string 'spender_label'",
+                    account_index=target_index,
+                    field="approvals.spender_label",
+                )
+
+            spender_tag = raw_approval.get("spender_tag")
+            if not isinstance(spender_tag, str) or not spender_tag:
+                raise WalletParseError(
+                    "Approval missing non-empty string 'spender_tag'",
+                    account_index=target_index,
+                    field="approvals.spender_tag",
+                )
+
+            is_unlimited = raw_approval.get("is_unlimited")
+            if not isinstance(is_unlimited, bool):
+                raise WalletParseError(
+                    "Approval missing boolean 'is_unlimited'",
+                    account_index=target_index,
+                    field="approvals.is_unlimited",
+                )
+
+            granted_date = raw_approval.get("granted_date")
+            if not isinstance(granted_date, str) or not granted_date:
+                raise WalletParseError(
+                    "Approval missing non-empty string 'granted_date'",
+                    account_index=target_index,
+                    field="approvals.granted_date",
+                )
+
+            last_used_date = raw_approval.get("last_used_date")
+            if last_used_date is not None and not isinstance(last_used_date, str):
+                raise WalletParseError(
+                    "Approval 'last_used_date' must be a string or null",
+                    account_index=target_index,
+                    field="approvals.last_used_date",
+                )
+
+            raw_risk_flags = raw_approval.get("risk_flags")
+            if raw_risk_flags is None:
+                risk_flags: list[str] = []
+            elif isinstance(raw_risk_flags, list) and all(
+                isinstance(flag, str) for flag in raw_risk_flags
+            ):
+                risk_flags = list(raw_risk_flags)
+            else:
+                raise WalletParseError(
+                    "Approval 'risk_flags' must be a list of strings",
+                    account_index=target_index,
+                    field="approvals.risk_flags",
+                )
+
+            approvals.append(
+                TokenApproval(
+                    token_symbol=token_symbol,
+                    spender_label=spender_label,
+                    spender_tag=spender_tag,
+                    is_unlimited=is_unlimited,
+                    granted_date=granted_date,
+                    last_used_date=last_used_date,
+                    risk_flags=risk_flags,
+                )
+            )
+
+        return TokenApprovalQueryResult(
+            account_ref=account_ref,
+            currency_id=currency_id,
+            approvals=approvals,
+        )
+
+    def _find_account_index(self, raw_accounts: list[Any], account_ref: str) -> int:
+        for idx in range(len(raw_accounts)):
+            if _format_account_ref(idx + 1) == account_ref:
+                return idx
+        raise WalletParseError(
+            f"Unknown account_ref: {account_ref}",
+            field="account_ref",
         )
 
     def _load_wallet_data(self, path: Path) -> tuple[dict[str, Any], list[Any]]:
@@ -525,8 +638,17 @@ class StdlibJsonWalletParser:
             )
             has_nonzero_balance = balance_sat > 0
 
+        raw_creation_date = account_data.get("creationDate")
+        if raw_creation_date is not None and not isinstance(raw_creation_date, str):
+            raise WalletParseError(
+                "Account 'creationDate' must be a string",
+                account_index=account_index,
+                field="creationDate",
+            )
+
         raw_operations: list[Any] = account_data["operations"]
         recipient_in_counts: Counter[str] = Counter()
+        out_operations_count = 0
         has_extra_metadata = False
 
         for raw_op in raw_operations:
@@ -545,7 +667,9 @@ class StdlibJsonWalletParser:
                     field="operations.type",
                 )
 
-            if raw_op_type == "IN":
+            if raw_op_type == "OUT":
+                out_operations_count += 1
+            elif raw_op_type == "IN":
                 raw_recipients = raw_op.get("recipients")
                 if isinstance(raw_recipients, list):
                     unique_recipients = {
@@ -574,6 +698,8 @@ class StdlibJsonWalletParser:
             script_type=script_type,
             has_nonzero_balance=has_nonzero_balance,
             operations_count=len(raw_operations),
+            out_operations_count=out_operations_count,
+            creation_date=raw_creation_date,
             address_reuse_count=address_reuse_count,
             has_extra_metadata=has_extra_metadata,
             schema_anomalies=schema_anomalies,

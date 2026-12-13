@@ -142,7 +142,7 @@ def test_happy_path_summary_then_operations_drilldown() -> None:
         m for m in client.completions.calls[-1]["messages"] if m["role"] == "tool"
     ]
     assert len(tool_msgs) == 2
-    assert len(json.loads(tool_msgs[0]["content"])["accounts"]) == 3
+    assert len(json.loads(tool_msgs[0]["content"])["accounts"]) == 4
     ops_obs = json.loads(tool_msgs[1]["content"])
     assert (ops_obs["account_ref"], ops_obs["total_matched"]) == ("acct_003", 1)
     assert ops_obs["operations"][0]["value_bucket"] == "dust"
@@ -315,6 +315,26 @@ def test_fail_fast_wallet_parse_error_propagates_immediately(tmp_path: Path) -> 
             json.dumps({"account_ref": "acct_001", "wallet_path": "/etc/passwd"}),
             "wallet_path",
         ),
+        (
+            "inspect_token_approvals",
+            json.dumps({"account_ref": "acct_004", "wallet_path": "/etc/passwd"}),
+            "wallet_path",
+        ),
+        (
+            "lookup_advisories",
+            json.dumps({"component": "Bitcoin", "advisories_path": "/etc/passwd"}),
+            "advisories_path",
+        ),
+        (
+            "lookup_advisories",
+            json.dumps({"component": "Bitcoin", "installed_version": "not-semver"}),
+            "installed_version",
+        ),
+        (
+            "get_release_notes",
+            json.dumps({"component": "Bitcoin", "release_notes_path": "/etc/passwd"}),
+            "release_notes_path",
+        ),
         ("inspect_wallet_summary", "{not valid json", "Invalid JSON"),
         ("query_account_operations", '["acct_001"]', "JSON object"),
     ],
@@ -328,10 +348,18 @@ def test_wallet_path_never_exposed_in_tool_schemas_or_accepted(
     assert [s["function"]["name"] for s in schemas] == [
         "inspect_wallet_summary",
         "query_account_operations",
+        "inspect_token_approvals",
+        "lookup_advisories",
+        "get_release_notes",
     ]
     serialized = json.dumps(schemas)
-    assert "wallet_path" not in serialized
-    assert str(FIXTURE_PATH) not in serialized
+    for forbidden in (
+        "wallet_path",
+        "advisories_path",
+        "release_notes_path",
+        str(FIXTURE_PATH),
+    ):
+        assert forbidden not in serialized
     assert all(
         s["function"]["parameters"]["additionalProperties"] is False for s in schemas
     )
@@ -340,6 +368,69 @@ def test_wallet_path_never_exposed_in_tool_schemas_or_accepted(
     assert status == "tool_error"
     assert err is not None and expected_err in err
     assert "error" in json.loads(obs)
+
+
+def test_multi_tool_trace_summary_advisories_and_approvals() -> None:
+    client = FakeOpenAIClient(
+        [
+            _resp(tool_calls=[_tc("tc_1", "inspect_wallet_summary")]),
+            _resp(
+                tool_calls=[
+                    _tc(
+                        "tc_2",
+                        "lookup_advisories",
+                        {"component": "Bitcoin", "installed_version": "2.2.1"},
+                    )
+                ]
+            ),
+            _resp(
+                tool_calls=[
+                    _tc(
+                        "tc_3",
+                        "inspect_token_approvals",
+                        {"account_ref": "acct_004"},
+                    )
+                ]
+            ),
+            _resp(
+                content=(
+                    "Observed Facts: Bitcoin 2.2.1 is affected by SYNTH-ADV-001 "
+                    "and acct_004 holds an unlimited USDC approval to synthswap_router_v2."
+                )
+            ),
+        ]
+    )
+
+    result = run_investigation(
+        wallet_path=FIXTURE_PATH,
+        prompt="Correlate wallet posture with advisories and EVM token approvals.",
+        client=client,
+        config=RuntimeConfig(model="test/model", base_url="https://example.invalid/v1"),
+    )
+
+    assert result.stopped_reason == "completed"
+    assert (result.steps_taken, result.tool_error_count) == (4, 0)
+    assert [e.tool_name for e in result.trace] == [
+        "inspect_wallet_summary",
+        "lookup_advisories",
+        "inspect_token_approvals",
+    ]
+    assert [e.status for e in result.trace] == ["ok", "ok", "ok"]
+
+    tool_msgs = [
+        m for m in client.completions.calls[-1]["messages"] if m["role"] == "tool"
+    ]
+    adv_obs = json.loads(tool_msgs[1]["content"])
+    assert adv_obs["matched_count"] == 1
+    assert adv_obs["advisories"][0]["advisory_id"] == "SYNTH-ADV-001"
+    assert adv_obs["advisories"][0]["version_affected"] is True
+
+    approvals_obs = json.loads(tool_msgs[2]["content"])
+    assert approvals_obs["account_ref"] == "acct_004"
+    assert [a["spender_tag"] for a in approvals_obs["approvals"]] == [
+        "synthswap_router_v2",
+        "synthlend_vault",
+    ]
 
 
 def test_resolve_hf_token_priority_and_missing_error(

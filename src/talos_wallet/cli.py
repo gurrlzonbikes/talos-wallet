@@ -53,6 +53,16 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"Maximum LLM reasoning steps (default: {defaults.max_steps}).",
     )
     parser.add_argument(
+        "--advisories",
+        default=None,
+        help="Optional path to synthetic threat-intelligence advisories JSON file.",
+    )
+    parser.add_argument(
+        "--release-notes",
+        default=None,
+        help="Optional path to synthetic component release notes JSON file.",
+    )
+    parser.add_argument(
         "--save-trace-dir",
         default=None,
         help="Optional directory to save the AgentRunResult JSON trace artifact.",
@@ -134,6 +144,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         prompt=args.prompt,
         client=client,
         config=config,
+        advisories_path=args.advisories,
+        release_notes_path=args.release_notes,
     )
     print(format_run_result(result))
     if args.save_trace_dir:

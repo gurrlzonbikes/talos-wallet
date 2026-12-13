@@ -5,13 +5,17 @@ from pydantic import BaseModel, ValidationError
 
 from talos_wallet.models import (
     AccountPosture,
+    AdvisoryQuery,
     DevicePosture,
     InstalledApp,
     OperationFilter,
     OperationQueryResult,
     RedactedOperation,
+    ReleaseNotesQuery,
     RiskySettings,
     ScriptType,
+    TokenApproval,
+    TokenApprovalQuery,
     ValueBucket,
     WalletPosture,
 )
@@ -55,6 +59,26 @@ _VALID_OP: dict[str, object] = {
             {"account_ref": "acct_001", "total_matched": 0, "truncated": False},
             "xpub",
             "xpub_leaked",
+        ),
+        (
+            TokenApproval,
+            {
+                "token_symbol": "USDC",
+                "spender_label": "SynthSwap Router v2",
+                "spender_tag": "synthswap_router_v2",
+                "is_unlimited": True,
+                "granted_date": "2023-08-15T10:00:00Z",
+            },
+            "spender_address",
+            "0xSyntheticSpender0000000000000000000001",
+        ),
+        (TokenApprovalQuery, {"account_ref": "acct_004"}, "wallet_path", "/etc/passwd"),
+        (AdvisoryQuery, {"component": "Bitcoin"}, "advisories_path", "/etc/passwd"),
+        (
+            ReleaseNotesQuery,
+            {"component": "Bitcoin"},
+            "release_notes_path",
+            "/etc/passwd",
         ),
     ],
 )

@@ -184,6 +184,65 @@
                 "bc1psyntheticexternalrecip000000000000001"
               ],
               "extra": {}
+            },
+            {
+              "id": "synthetic-op-taproot-003",
+              "hash": "0000synthetictaproottxhash000000000000000000000000000000000000003",
+              "type": "OUT",
+              "value": "1200000",
+              "fee": "1300",
+              "blockHeight": 842000,
+              "date": "2024-04-25T15:10:00.000Z",
+              "senders": [
+                "bc1psynthetictaprootaddr00000000000000003"
+              ],
+              "recipients": [
+                "bc1psyntheticexternalrecip000000000000002"
+              ],
+              "extra": {}
+            }
+          ]
+        },
+        "version": 1
+      },
+      {
+        "data": {
+          "id": "js:2:ethereum:0xSyntheticAccount000000000000000000000004:",
+          "seedIdentifier": "synthetic-seed-id-001",
+          "name": "Ethereum DeFi (Synthetic)",
+          "currencyId": "ethereum",
+          "derivationMode": "",
+          "freshAddress": "0xSyntheticAccount000000000000000000000004",
+          "freshAddressPath": "44'/60'/0'/0/0",
+          "xpub": "xpub6SyntheticEthereumMock0000000000000000000000000004",
+          "creationDate": "2023-08-01T00:00:00Z",
+          "balance": "2500000000000000000",
+          "operations": [],
+          "approvals": [
+            {
+              "token_symbol": "USDC",
+              "token_address": "0xSyntheticUsdcContract0000000000000000001",
+              "spender_address": "0xSyntheticSynthSwapRouter0000000000000001",
+              "spender_label": "SynthSwap Router v2",
+              "spender_tag": "synthswap_router_v2",
+              "is_unlimited": true,
+              "granted_date": "2023-08-15T10:00:00Z",
+              "last_used_date": "2023-09-01T10:00:00Z",
+              "risk_flags": [
+                "unlimited_allowance",
+                "stale_over_1y"
+              ]
+            },
+            {
+              "token_symbol": "DAI",
+              "token_address": "0xSyntheticDaiContract00000000000000000002",
+              "spender_address": "0xSyntheticSynthLendVault00000000000000002",
+              "spender_label": "SynthLend Vault",
+              "spender_tag": "synthlend_vault",
+              "is_unlimited": false,
+              "granted_date": "2026-10-01T12:00:00Z",
+              "last_used_date": "2026-11-20T12:00:00Z",
+              "risk_flags": []
             }
           ]
         },

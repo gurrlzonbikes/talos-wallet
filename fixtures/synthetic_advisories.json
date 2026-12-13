@@ -1,0 +1,85 @@
+{
+  "advisories": [
+    {
+      "advisory_id": "SYNTH-ADV-001",
+      "title": "Synthetic Schnorr/Taproot Nonce-Bias Exposure in Bitcoin App",
+      "failure_class": "crypto_nonce_keygen",
+      "component": "Bitcoin",
+      "currency_ids": [
+        "bitcoin"
+      ],
+      "affected_below_version": "2.6.0",
+      "affected_script_types": [
+        "taproot"
+      ],
+      "affected_spender_tags": [],
+      "min_out_signatures_for_exposure": 2,
+      "summary": "Synthetic advisory: Bitcoin app versions below 2.6.0 exhibit a biased nonce-generation flaw in the Schnorr/Taproot signing SDK. Accounts with at least 2 outbound Taproot signatures signed on an affected version may be exposed to lattice-based key recovery.",
+      "recommended_action": "Update the Bitcoin app to 2.6.0 or later and migrate funds from exposed Taproot accounts to a freshly derived account."
+    },
+    {
+      "advisory_id": "SYNTH-ADV-002",
+      "title": "Compromised SynthSwap Router v2 Draining Unlimited ERC-20 Allowances",
+      "failure_class": "defi_approvals",
+      "component": "EVM-DeFi",
+      "currency_ids": [
+        "ethereum"
+      ],
+      "affected_below_version": null,
+      "affected_script_types": [],
+      "affected_spender_tags": [
+        "synthswap_router_v2"
+      ],
+      "min_out_signatures_for_exposure": null,
+      "summary": "Synthetic advisory: The legacy SynthSwap Router v2 contract was compromised to drain arbitrary tokens from EVM accounts holding active unlimited ERC-20 allowances granted to synthswap_router_v2.",
+      "recommended_action": "Immediately revoke all ERC-20 token approvals granted to synthswap_router_v2."
+    },
+    {
+      "advisory_id": "SYNTH-ADV-003",
+      "title": "Synthetic Clear-Signing Display Parsing Bug in nanoX SE Firmware",
+      "failure_class": "firmware_app_parsing",
+      "component": "nanoX-SE",
+      "currency_ids": [
+        "bitcoin",
+        "ethereum"
+      ],
+      "affected_below_version": "2.9.0",
+      "affected_script_types": [],
+      "affected_spender_tags": [],
+      "min_out_signatures_for_exposure": null,
+      "summary": "Synthetic advisory: nanoX Secure Element firmware versions below 2.9.0 contain a clear-signing display parsing bug that can truncate or misrender complex transaction fields on the hardware screen.",
+      "recommended_action": "Update nanoX Secure Element firmware to 2.9.0 or later before signing transactions."
+    },
+    {
+      "advisory_id": "SYNTH-ADV-004",
+      "title": "Bitcoin Address Reuse and Dust/Inscription Metadata Hygiene",
+      "failure_class": "structural_hygiene",
+      "component": "WalletPosture",
+      "currency_ids": [
+        "bitcoin"
+      ],
+      "affected_below_version": null,
+      "affected_script_types": [],
+      "affected_spender_tags": [],
+      "min_out_signatures_for_exposure": null,
+      "summary": "Synthetic advisory: Receive-address reuse weakens privacy and public-key exposure hygiene, while unexpected dust UTXOs with extra inscription or memo metadata can signal dusting attacks or accidental spend risks.",
+      "recommended_action": "Avoid receive-address reuse, prefer modern SegWit/Taproot accounts once patched, and isolate unexpected dust UTXOs carrying extra metadata."
+    },
+    {
+      "advisory_id": "SYNTH-ADV-005",
+      "title": "Compromised Companion Library Window in DesktopApp",
+      "failure_class": "supply_chain",
+      "component": "DesktopApp",
+      "currency_ids": [
+        "bitcoin",
+        "ethereum"
+      ],
+      "affected_below_version": "2.85.0",
+      "affected_script_types": [],
+      "affected_spender_tags": [],
+      "min_out_signatures_for_exposure": null,
+      "summary": "Synthetic advisory: DesktopApp versions below 2.85.0 shipped during a compromised companion library window capable of injecting tampered transaction payloads before device confirmation.",
+      "recommended_action": "Ensure DesktopApp is updated to 2.85.0 or later and verify all transaction details on the hardware wallet screen."
+    }
+  ]
+}
