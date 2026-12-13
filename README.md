@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/talos-icon.jpg" alt="Talos Wallet Sentinel Mascot" width="140" />
+</p>
+
 # talos-wallet
 
 > **🚧 Work in Progress — Milestone 3 Complete**
